@@ -29,7 +29,7 @@ Agents and optimizer: `nn.py`, `td3.py`, `td3_lagrangian.py`, `ddpg.py`, `abc_op
 |---|---|
 | Train one DRL agent (reward-penalty variants) | `python train_one.py <reward_mode> <seed> <n_episodes>` (checkpointed); `python retrain_drl.py` (additional seeds with `fastenv.py`) |
 | Train a TD3-Lagrangian agent | `python train_one_lag.py <seed> <total_episodes> <chunk_size>` (resume-safe; repeat the call) |
-| ABC-tuned fuzzy controller | `python optimize_fuzzy.py`, or `python optimize_fuzzy_chunk.py <total_iters> <chunk_iters> <colony_size> <seed>` (resume-safe) |
+| ABC-tuned fuzzy controller (domain-randomized design) | `python optimize_fuzzy.py`, or `python optimize_fuzzy_chunk.py <total_iters> <chunk_iters> <colony_size> <seed>` (resume-safe; state in `abc_state_DR_seed<k>.pkl`). Reruns write `fuzzy_best_rerun.pkl`; the stored controllers `fuzzy_best.pkl` and `abc_state_seed0.pkl` are never overwritten. |
 | ABC-tuned PI controller | `python pi_abc.py <single or DR> <seed> [iterations]` |
 | Evaluation on 20 unseen profiles at three cooling conditions | `python studyB.py` (reads the agents and tuned controllers in this folder, writes `studyB_base.pkl`) |
 | Sensor-noise and cooling-step tests, timing | `python studyB2.py` |
@@ -41,9 +41,15 @@ Agents and optimizer: `nn.py`, `td3.py`, `td3_lagrangian.py`, `ddpg.py`, `abc_op
 Running from this folder: if Python cannot find the modules, set `PYTHONPATH` to this folder (e.g. `PYTHONPATH=. python studyB.py`).
 The training scripts keep a mirror of their checkpoints in `checkpoints/`.
 
-Reproducibility check: the evaluation chain `studyB.py`, `studyB2.py`, `inv_check.py`, `analyze.py`, `make_figs.py` was re-run on a clean copy of this folder
-(about one minute in total on two CPU cores); the regenerated `studyB_base.pkl`, `studyB_noise_step.pkl` and `inv_check.pkl` are identical to the stored ones
-(`studyB_timing.pkl` holds machine-dependent wall-clock times), and `make_figs.py` reproduces Figures 2 and 3 pixel for pixel.
+Reproducibility check: `python verify_reproduction.py` (about one minute on two CPU cores; works in a temporary copy) re-runs
+`studyB.py`, `studyB2.py` and `inv_check.py`, compares the regenerated `studyB_base.pkl`, `studyB_noise_step.pkl` and `inv_check.pkl` with the stored files
+(identical; `studyB_timing.pkl` holds machine-dependent wall-clock times), checks the controller parameter files and the DRL actor JSON files against the stored agents,
+runs `controllers/stability_check.py` and a short end-to-end run of the fuzzy ABC optimizer, and prints PASS or FAIL. `make_figs.py` reproduces Figures 2 and 3 pixel for pixel.
+
+Scope: the scripts regenerate the evaluation results (Tables 5-7) and Figures 2 and 3 from the stored agents and controllers. The DRL training
+statistics (Table 4) and the stored agents come from the training scripts above, which run end to end (checked with short budgets); a full re-training
+(400 episodes per agent, tens of thousands of fitness evaluations for the ABC runs) was not repeated for this release and is stored as results only.
+The single-condition fuzzy controller (`abc_state_seed0.pkl`) is provided as a stored result.
 
 Random seeds: DRL training seeds 0-4 (as in the file names `agent_<mode>_seed<k>*.pkl`); evaluation profiles are the power-profile
 seeds 301-320, never used for training or tuning. All results used in the paper are stored in the `*.pkl` files
@@ -52,11 +58,11 @@ seeds 301-320, never used for training or tuning. All results used in the paper 
 
 Note: `.pkl` files are Python pickles; open them only from this repository's scripts.
 
-## 3. Closed-loop stability check (Section 3.2 of the paper)
+## 3. Closed-loop stability check (Section 3.2, property (iv), of the paper)
 
 The largest positive slope of Q(T, P) = Q_gen(Phi(pi(T, P) P)) with respect to T, evaluated over T in [293.15, 420] K and
-P in [0.2, 1] P_rated, is 0.12 W/K for the domain-randomized fuzzy controller and 0 for the ABC-tuned PI controllers; the contraction
-rate of the closed loop is (UA - L)/C_th. `controllers/controller_demo.py` contains the plant and controller maps needed to repeat it.
+P in [0.2, 1] P_rated, is about 0.13 W/K (a grid estimate) for the domain-randomized fuzzy controller and 0 for the ABC-tuned PI controllers; the contraction
+rate of the closed loop is (UA - L)/C_th. `python controllers/stability_check.py` repeats it and also simulates two initial temperatures under the same power profile.
 
 ## 4. Requirements
 

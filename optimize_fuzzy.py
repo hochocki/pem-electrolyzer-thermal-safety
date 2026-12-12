@@ -44,14 +44,13 @@ if __name__ == "__main__":
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 0
 
     t0 = time.time()
-    best_params, best_fit, history = abc_optimize(
+    best_params, best_fit, history, _ = abc_optimize(
         fitness, dim=N_PARAMS, bounds=(-3.0, 3.0), colony_size=colony, limit=15,
         n_iter=n_iter, seed=seed, verbose=True, log_every=10)
     print(f"ABC done in {time.time()-t0:.1f}s  best_fit={best_fit:.4f}")
 
     flc = FuzzyController(best_params)
-    with open("fuzzy_best.pkl", "wb") as f:
+    # written under a new name so that the stored controller fuzzy_best.pkl (used by studyB.py) is never overwritten
+    with open("fuzzy_best_rerun.pkl", "wb") as f:
         pickle.dump({"params": best_params, "fit": best_fit, "history": history}, f)
-    import shutil
-    shutil.copy("fuzzy_best.pkl", "fuzzy_best_copy.pkl")
-    print("saved fuzzy_best.pkl")
+    print("saved fuzzy_best_rerun.pkl")

@@ -9,8 +9,8 @@ dump('controllers/fuzzy_psi_domain_randomized.json', {'psi': [float(x) for x in 
 fs = pickle.load(open('abc_state_seed0.pkl', 'rb'))['best_params']
 dump('controllers/fuzzy_psi_single_condition.json', {'psi': [float(x) for x in fs]})
 pi = {}
-for k in ('single', 'DR'):
-    d = pickle.load(open(f'pi_abc_{k}_s0.pkl', 'rb'))['decoded']; pi[k] = {a: float(b) for a, b in d.items()}
+for k, seed in (('single', 0), ('DR', 1)):     # the instances evaluated in studyB.py and reported in the paper
+    d = pickle.load(open(f'pi_abc_{k}_s{seed}.pkl', 'rb'))['decoded']; pi[k] = {a: float(b) for a, b in d.items()}
 pi['hand_tuned'] = {'Kp': 0.15, 'Ki': 0.01, 'T_setpoint': 348.15}
 dump('controllers/pi_parameters.json', pi)
 def actor(a):

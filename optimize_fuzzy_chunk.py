@@ -15,7 +15,7 @@ CHUNK = int(sys.argv[2])
 COLONY = int(sys.argv[3]) if len(sys.argv) > 3 else 30
 SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 
-STATE_FILE = f"abc_state_seed{SEED}.pkl"
+STATE_FILE = f"abc_state_DR_seed{SEED}.pkl"   # domain-randomized design; abc_state_seed0.pkl is the stored single-condition controller and is never touched
 import os as _os
 OUT_DIR = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "checkpoints")  # mirror of checkpoints
 _os.makedirs(OUT_DIR, exist_ok=True)
@@ -46,9 +46,9 @@ with open(STATE_FILE, "wb") as f:
 shutil.copy(STATE_FILE, OUT_DIR)
 
 if iters_done >= TOTAL_ITERS:
-    with open("fuzzy_best.pkl", "wb") as f:
+    with open("fuzzy_best_rerun.pkl", "wb") as f:     # the stored controller fuzzy_best.pkl is never overwritten
         pickle.dump({"params": best_params, "fit": best_fit, "history": history}, f)
-    shutil.copy("fuzzy_best.pkl", OUT_DIR)
+    shutil.copy("fuzzy_best_rerun.pkl", OUT_DIR)
 
 print(f"[fuzzy-ABC] seed {SEED}: iters {iters_done-this_chunk}->{iters_done}/{TOTAL_ITERS}  "
       f"best_fit={best_fit:.4f}  chunk_elapsed={time.time()-t0:.1f}s")
