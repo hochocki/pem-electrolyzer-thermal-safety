@@ -28,7 +28,24 @@ report('Controller parameters (fuzzy examples, PI-ABC DR = seed 1)', bool(ok))
 sys.path.insert(0, HERE); import td3, nn
 ag = pickle.load(open(os.path.join(HERE, 'agent_relu_seed0_n400.pkl'), 'rb')); ag = ag['agent'] if isinstance(ag, dict) else ag
 W = cd.load('drl_actors/agent_relu_seed0_n400.json'); obs = np.array([0.7, 0.8, 0.4])
-report('DRL actor JSON equals stored agent', abs(cd.drl(obs, W) - ag.act(obs)) < 1e-9)
+report('DRL actor JSON equals stored agent (one example)', abs(cd.drl(obs, W) - ag.act(obs)) < 1e-9)
+bad = []; n_act = 0
+def _chk(name, a):
+    global n_act; n_act += 1
+    if abs(cd.drl(obs, cd.load(f'drl_actors/{name}.json')) - a.act(obs)) > 1e-9: bad.append(name)
+for f in sorted(glob.glob(os.path.join(HERE, 'agent_*.pkl'))):
+    a = pickle.load(open(f, 'rb')); _chk(os.path.basename(f)[:-4], a['agent'] if isinstance(a, dict) else a)
+for (nm, sd), v in pickle.load(open(os.path.join(HERE, 'stage1_drl_results.pkl'), 'rb')).items():
+    _chk(f"{nm.replace('+', '_')}_seed{sd}", v['agent'])
+report(f'All {n_act} DRL actor JSON files equal the stored agents', not bad and n_act == 23, str(bad) if bad else '')
+# 2b stored fuzzy controllers: design fitness reproduced exactly with the documented design conditions
+sys.path.insert(0, tmp); os.chdir(tmp)
+import optimize_fuzzy as of
+for design, f, key in (('DR', 'fuzzy_best.pkl', 'fit'), ('single', 'abc_state_seed0.pkl', 'best_fit')):
+    d = pickle.load(open(os.path.join(tmp, f), 'rb')); of.set_design(design)
+    pr = d['params'] if 'params' in d else d['best_params']
+    report(f'Design fitness of stored fuzzy controller ({design}) reproduced', abs(float(of.fitness(pr)) - float(d[key])) < 1e-9, f'{float(d[key]):.6f}')
+os.chdir(HERE)
 # 3 main comparison, noise/step tests, boundary check
 before = {f: pickle.load(open(os.path.join(HERE, f), 'rb')) for f in ('studyB_base.pkl', 'studyB_noise_step.pkl', 'inv_check.pkl')}
 for script, name, out in (('studyB.py', 'Main comparison (Tables 5, Figure 2 data)', 'studyB_base.pkl'),
@@ -40,6 +57,6 @@ for script, name, out in (('studyB.py', 'Main comparison (Tables 5, Figure 2 dat
 r = subprocess.run([sys.executable, os.path.join(HERE, 'controllers', 'stability_check.py')], capture_output=True, text=True, cwd=os.path.join(HERE, 'controllers'))
 L = float(r.stdout.split('=')[1].split('W/K')[0]); report('Closed-loop stability check (L about 0.13, PI-ABC 0)', r.returncode == 0 and 0.12 < L < 0.135 and r.stdout.count('0.0000') == 2, f'L = {L:.3f}')
 # 5 optimizer runs end to end (tiny budget)
-r = run('optimize_fuzzy.py', '2', '4', '97'); report('ABC optimizer for the fuzzy controller runs end to end (2 iterations)', r.returncode == 0 and os.path.exists(os.path.join(tmp, 'fuzzy_best_rerun.pkl')), '' if r.returncode == 0 else r.stderr[-200:])
+r = run('optimize_fuzzy.py', '2', '4', '97'); report('ABC optimizer for the fuzzy controller runs end to end (2 iterations)', r.returncode == 0 and os.path.exists(os.path.join(tmp, 'fuzzy_best_rerun_DR.pkl')), '' if r.returncode == 0 else r.stderr[-200:])
 shutil.rmtree(tmp, ignore_errors=True)
 print('\nOVERALL:', 'PASS' if all(results) else 'FAIL'); sys.exit(0 if all(results) else 1)

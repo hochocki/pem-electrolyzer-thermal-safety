@@ -29,7 +29,7 @@ Agents and optimizer: `nn.py`, `td3.py`, `td3_lagrangian.py`, `ddpg.py`, `abc_op
 |---|---|
 | Train one DRL agent (reward-penalty variants) | `python train_one.py <reward_mode> <seed> <n_episodes>` (checkpointed); `python retrain_drl.py` (additional seeds with `fastenv.py`) |
 | Train a TD3-Lagrangian agent | `python train_one_lag.py <seed> <total_episodes> <chunk_size>` (resume-safe; repeat the call) |
-| ABC-tuned fuzzy controller (domain-randomized design) | `python optimize_fuzzy.py`, or `python optimize_fuzzy_chunk.py <total_iters> <chunk_iters> <colony_size> <seed>` (resume-safe; state in `abc_state_DR_seed<k>.pkl`). Reruns write `fuzzy_best_rerun.pkl`; the stored controllers `fuzzy_best.pkl` and `abc_state_seed0.pkl` are never overwritten. |
+| ABC-tuned fuzzy controller | `python optimize_fuzzy.py <iters> <colony> <seed> <DR or single>`, e.g. `python optimize_fuzzy.py 200 30 0 DR` (domain-randomized design) or `... single` (single nominal cooling condition); or the resume-safe `python optimize_fuzzy_chunk.py <total_iters> <chunk_iters> <colony_size> <seed> <DR or single>`. Reruns write `fuzzy_best_rerun_<design>.pkl` and `abc_state_<design>_seed<k>.pkl`; the stored controllers `fuzzy_best.pkl` and `abc_state_seed0.pkl` are never overwritten. The stored runs used 200 iterations and a colony of 30; a rerun from scratch has not been repeated for this release. |
 | ABC-tuned PI controller | `python pi_abc.py <single or DR> <seed> [iterations]` |
 | Evaluation on 20 unseen profiles at three cooling conditions | `python studyB.py` (reads the agents and tuned controllers in this folder, writes `studyB_base.pkl`) |
 | Sensor-noise and cooling-step tests, timing | `python studyB2.py` |
@@ -43,13 +43,13 @@ The training scripts keep a mirror of their checkpoints in `checkpoints/`.
 
 Reproducibility check: `python verify_reproduction.py` (about one minute on two CPU cores; works in a temporary copy) re-runs
 `studyB.py`, `studyB2.py` and `inv_check.py`, compares the regenerated `studyB_base.pkl`, `studyB_noise_step.pkl` and `inv_check.pkl` with the stored files
-(identical; `studyB_timing.pkl` holds machine-dependent wall-clock times), checks the controller parameter files and the DRL actor JSON files against the stored agents,
-runs `controllers/stability_check.py` and a short end-to-end run of the fuzzy ABC optimizer, and prints PASS or FAIL. `make_figs.py` reproduces Figures 2 and 3 pixel for pixel.
+(identical; `studyB_timing.pkl` holds machine-dependent wall-clock times), checks the controller parameter files and all 23 DRL actor JSON files against the stored agents, recomputes the design fitness of the two stored fuzzy controllers,
+runs `controllers/stability_check.py` and a short end-to-end run of the fuzzy ABC optimizer, and prints PASS or FAIL. `make_figs.py` regenerates Figures 2 and 3 from the stored controllers and evaluation results.
 
 Scope: the scripts regenerate the evaluation results (Tables 5-7) and Figures 2 and 3 from the stored agents and controllers. The DRL training
 statistics (Table 4) and the stored agents come from the training scripts above, which run end to end (checked with short budgets); a full re-training
 (400 episodes per agent, tens of thousands of fitness evaluations for the ABC runs) was not repeated for this release and is stored as results only.
-The single-condition fuzzy controller (`abc_state_seed0.pkl`) is provided as a stored result.
+`verify_reproduction.py` also recomputes the design fitness of both stored fuzzy controllers (domain-randomized: 8.696809; single nominal condition: 9.079751) with the conditions listed in `optimize_fuzzy.py`; both match the stored values.
 
 Random seeds: DRL training seeds 0-4 (as in the file names `agent_<mode>_seed<k>*.pkl`); evaluation profiles are the power-profile
 seeds 301-320, never used for training or tuning. All results used in the paper are stored in the `*.pkl` files

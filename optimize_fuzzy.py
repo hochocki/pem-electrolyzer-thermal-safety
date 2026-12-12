@@ -10,7 +10,13 @@ from evaluate import run_episode
 # mode found when UA_TRAIN was fixed at 6.0 only: catastrophic distribution-shift
 # violations at UA=3.5/2.5). Deliberately does NOT include the harsh UA=2.5
 # "severe_cooling" test condition, which stays fully held out for evaluation.
-TRAIN_CONDITIONS = [(10, 6.0), (11, 5.0), (12, 4.0), (13, 3.5), (14, 7.0)]
+DESIGNS = {
+    "DR":     [(10, 6.0), (11, 5.0), (12, 4.0), (13, 3.5), (14, 7.0)],   # domain-randomized design (stored controller fuzzy_best.pkl)
+    "single": [(10, 6.0), (11, 6.0), (12, 6.0)],                          # single nominal cooling condition (stored controller abc_state_seed0.pkl)
+}
+TRAIN_CONDITIONS = list(DESIGNS["DR"])
+def set_design(name):
+    TRAIN_CONDITIONS[:] = DESIGNS[name]
 COST_WEIGHT = 40.0          # weight on mean ReLU(T-Tlim)/10 cost, same units as elsewhere
 HARD_CAP = 358.0            # K — any excursion above this is catastrophic, penalize hard
 HARD_PENALTY = 200.0
@@ -42,6 +48,8 @@ if __name__ == "__main__":
     n_iter = int(sys.argv[1]) if len(sys.argv) > 1 else 150
     colony = int(sys.argv[2]) if len(sys.argv) > 2 else 30
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    design = sys.argv[4] if len(sys.argv) > 4 else "DR"      # usage: optimize_fuzzy.py [iters] [colony] [seed] [DR|single]
+    set_design(design)
 
     t0 = time.time()
     best_params, best_fit, history, _ = abc_optimize(
@@ -51,6 +59,6 @@ if __name__ == "__main__":
 
     flc = FuzzyController(best_params)
     # written under a new name so that the stored controller fuzzy_best.pkl (used by studyB.py) is never overwritten
-    with open("fuzzy_best_rerun.pkl", "wb") as f:
+    with open(f"fuzzy_best_rerun_{design}.pkl", "wb") as f:
         pickle.dump({"params": best_params, "fit": best_fit, "history": history}, f)
-    print("saved fuzzy_best_rerun.pkl")
+    print(f"saved fuzzy_best_rerun_{design}.pkl")
