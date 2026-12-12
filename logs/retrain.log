@@ -1,0 +1,6 @@
+relu 1 100s lastviol_maxT 331.67
+relu 2 99s lastviol_maxT 312.82
+linear 1 105s lastviol_maxT 345.32
+linear 2 104s lastviol_maxT 325.8
+barrier 1 98s lastviol_maxT 344.87
+barrier 2 100s lastviol_maxT 312.58

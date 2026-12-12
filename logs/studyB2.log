@@ -1,0 +1,23 @@
+noise PI (original)
+noise PI-ABC (single-UA)
+noise PI-ABC (domain-rand.)
+noise DRL-ReLU
+noise DRL-Linear
+noise DRL-Barrier
+noise DRL-Lagrangian
+noise DRL-ReLU + DR training
+noise DRL-Lagrangian + DR training
+noise Fuzzy-ABC (single-UA)
+noise Fuzzy-ABC (domain-rand.)
+step PI (original)
+step PI-ABC (single-UA)
+step PI-ABC (domain-rand.)
+step DRL-ReLU
+step DRL-Linear
+step DRL-Barrier
+step DRL-Lagrangian
+step DRL-ReLU + DR training
+step DRL-Lagrangian + DR training
+step Fuzzy-ABC (single-UA)
+step Fuzzy-ABC (domain-rand.)
+{'PI (original)': 2.4030907999986084, 'PI-ABC (single-UA)': 2.4079322000034153, 'PI-ABC (domain-rand.)': 2.4215572000002794, 'DRL-ReLU': 14.026441200007866, 'DRL-Linear': 12.72378779999599, 'DRL-Barrier': 12.848246600015045, 'DRL-Lagrangian': 12.965094200012572, 'DRL-ReLU + DR training': 16.738658600002054, 'DRL-Lagrangian + DR training': 15.10112079999999, 'Fuzzy-ABC (single-UA)': 17.96695660000296, 'Fuzzy-ABC (domain-rand.)': 19.40204940001422}
